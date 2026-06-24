@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+        }
+
+        .calculator {
+            background-color: #1e222b;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.3);
+            width: 320px;
+        }
+
+        #display {
+            width: 100%;
+            height: 70px;
+            background-color: #2c313c;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-size: 2rem;
+            text-align: right;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #3e4451;
+            color: #ffffff;
+            transition: background-color 0.1s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.operator {
+            background-color: #ff9f0a;
+            color: white;
+        }
+
+        button.operator:hover {
+            background-color: #e08b07;
+        }
+
+        button.clear {
+            background-color: #f44336;
+            color: white;
+        }
+
+        button.clear:hover {
+            background-color: #d32f2f;
+        }
+
+        button.equal {
+            background-color: #34c759;
+            color: white;
+            grid-column: span 2;
+        }
+
+        button.equal:hover {
+            background-color: #28a745;
+        }
+
+        button:hover {
+            background-color: #4b5263;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" readonly>
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="appendValue('/')" class="operator">/</button>
+        <button onclick="appendValue('*')" class="operator">*</button>
+        <button onclick="appendValue('-')" class="operator">-</button>
+        
+        <button onclick="appendValue('7')">7</button>
+        <button onclick="appendValue('8')">8</button>
+        <button onclick="appendValue('9')">9</button>
+        <button onclick="appendValue('+')" class="operator">+</button>
+        
+        <button onclick="appendValue('4')">4</button>
+        <button onclick="appendValue('5')">5</button>
+        <button onclick="appendValue('6')">6</button>
+        <button onclick="deleteLast()">⌫</button>
+        
+        <button onclick="appendValue('1')">1</button>
+        <button onclick="appendValue('2')">2</button>
+        <button onclick="appendValue('3')">3</button>
+        <button onclick="appendValue('.')">.</button>
+        <button onclick="calculate()" class="equal">=</button>
+        
+        <button onclick="appendValue('0')" style="grid-column: span 2;">0</button>
+        <!-- <button onclick="appendValue('.')">.</button> -->
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+
+    function appendValue(val) {
+        // Prevent adding multiple operators in a row
+        const lastChar = display.value.slice(-1);
+        const operators = ['+', '-', '*', '/','.',];
+        
+        if (operators.includes(val) && operators.includes(lastChar)) {
+            return; 
+        }
+        display.value += val;
+    }
+
+    function clearDisplay() {
+        display.value = '';
+    }
+
+    function deleteLast() {
+        display.value = display.value.slice(0, -1);
+    }
+
+    function calculate() {
+        try {
+            // Check if display is empty
+            if (display.value === '') return;
+            
+            // Using Function instead of eval for a slight layer of safety in simple projects
+            const result = new Function('return ' + display.value)();
+            
+            // Handle edge cases like dividing by zero
+            if (result === Infinity || isNaN(result)) {
+                display.value = "Error";
+            } else {
+                // Round to avoid floating point issues (e.g., 0.1 + 0.2)
+                display.value = Math.round(result * 10000000) / 10000000;
+            }
+        } catch (error) {
+            display.value = 'Error';
+        }
+    }
+
+    // Optional: Add basic keyboard support
+    document.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if ((key >= '0' && key <= '9') || ['+', '-', '*', '/', '.'].includes(key)) {
+            appendValue(key);
+        } else if (key === 'Enter' || key === '=') {
+            calculate();
+        } else if (key === 'Backspace') {
+            deleteLast();
+        } else if (key === 'Escape') {
+            clearDisplay();
+        }
+    });
+</script>
+
+</body>
+</html>
